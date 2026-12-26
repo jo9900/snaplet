@@ -6,11 +6,11 @@ final class PinnedImageWindow: NSPanel {
     var onEdit: (() -> Void)?
     var onClose: (() -> Void)?
     private let image: CGImage
-    private let aspectRatio: CGFloat
+    private let heightRatio: CGFloat
 
     init(image: CGImage, pointSize: CGSize, near editor: NSWindow) {
         self.image = image
-        aspectRatio = pointSize.height / pointSize.width
+        heightRatio = pointSize.height / pointSize.width
         let visible = (editor.screen ?? NSScreen.main)?.visibleFrame ?? editor.frame
         let scale = min(1, visible.width * 0.6 / pointSize.width, visible.height * 0.6 / pointSize.height)
         let size = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
@@ -49,7 +49,7 @@ final class PinnedImageWindow: NSPanel {
         guard factor.isFinite, factor > 0 else { return }
         let limit = (screen ?? NSScreen.main)?.visibleFrame.width ?? 2000
         let width = min(max(80, frame.width * factor), max(80, limit))
-        let size = CGSize(width: width, height: width * aspectRatio)
+        let size = CGSize(width: width, height: width * heightRatio)
         setFrame(CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
                         width: size.width, height: size.height), display: true)
     }
