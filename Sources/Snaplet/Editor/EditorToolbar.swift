@@ -52,7 +52,7 @@ struct EditorToolbar: View {
                 .help("Pin to screen (⌘P)").accessibilityLabel("Pin to screen")
             Button(action: copy) {
                 Label(document.showsCopied ? "Copied" : "Copy",
-                      systemImage: document.showsCopied ? "checkmark" : "doc.on.doc")
+                      systemImage: document.showsCopied ? "checkmark" : "doc.on.doc").fixedSize()
             }
             .keyboardShortcut("c", modifiers: [.command, .shift]).help("Copy image (⌘C)")
             Button(action: save) { Image(systemName: "square.and.arrow.down") }
@@ -76,7 +76,7 @@ private struct ColorControls: View {
                 let selected = AnnotationStyles.matches(preset.color, document.color)
                 Button { document.setColor(preset.color) } label: {
                     Circle().fill(Color(nsColor: preset.color)).frame(width: 14, height: 14)
-                        .overlay(Circle().strokeBorder(.primary.opacity(0.2)))
+                        .overlay(Circle().strokeBorder(.primary.opacity(0.45)))
                         .padding(3)
                         .overlay(Circle().strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
                 }

@@ -8,8 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var hotKey: GlobalHotKey?
     private var settingsWindow: NSWindow?
-    private var editors: [UUID: EditorWindowController] = [:]
-    private var pins: [UUID: PinnedImageWindow] = [:]
+    private(set) var editors: [UUID: EditorWindowController] = [:]
+    private(set) var pins: [UUID: PinnedImageWindow] = [:]
     private var captureTask: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -76,13 +76,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func openEditor(image: CGImage, pointSize: CGSize) {
+    @discardableResult
+    func openEditor(image: CGImage, pointSize: CGSize) -> EditorWindowController {
         let id = UUID()
         let controller = EditorWindowController(image: image, pointSize: pointSize)
         controller.onClose = { [weak self] in self?.editors.removeValue(forKey: id) }
         controller.onPin = { [weak self] image in self?.pin(image, editorID: id) }
         editors[id] = controller
         show(controller)
+        return controller
     }
 
     private func show(_ controller: EditorWindowController) {

@@ -143,6 +143,41 @@ final class NewToolTests: XCTestCase {
         XCTAssertEqual(data[19 * copy.bytesPerRow + 19 * 4], 255)
     }
 
+    func testPinningHidesTheEditorAndEditingBringsItBack() throws {
+        let delegate = AppDelegate()
+        let editor = delegate.openEditor(image: try image(), pointSize: size)
+        defer { editor.window?.orderOut(nil) }
+        let shape = annotation(.rectangle, from: CGPoint(x: 10, y: 10), to: CGPoint(x: 40, y: 40))
+        editor.annotationDocument.update(shape)
+        editor.pinImage()
+        XCTAssertEqual(delegate.pins.count, 1)
+        XCTAssertEqual(editor.window?.isVisible, false)
+        delegate.pins.values.first?.edit(nil)
+        XCTAssertTrue(delegate.pins.isEmpty)
+        XCTAssertEqual(editor.window?.isVisible, true)
+        XCTAssertEqual(editor.annotationDocument.annotations, [shape])
+        editor.pinImage()
+        delegate.pins.values.first?.closePin(nil)
+        XCTAssertTrue(delegate.pins.isEmpty)
+        XCTAssertTrue(delegate.editors.isEmpty)
+    }
+
+    func testPinnedImagesStayWithinTheScreenAndLargeEnoughToGrab() throws {
+        let editor = NSWindow(contentRect: CGRect(x: 100, y: 100, width: 400, height: 300),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        editor.isReleasedWhenClosed = false
+        let screen = try XCTUnwrap(NSScreen.main).visibleFrame.size
+        for pointSize in [CGSize(width: 200, height: 900), CGSize(width: 1200, height: 8)] {
+            let pin = PinnedImageWindow(image: try image(), pointSize: pointSize, near: editor)
+            for _ in 0..<40 { pin.zoom(by: 1.3) }
+            XCTAssertLessThanOrEqual(pin.frame.width, screen.width + 1)
+            XCTAssertLessThanOrEqual(pin.frame.height, screen.height + 1)
+            for _ in 0..<40 { pin.zoom(by: 0.7) }
+            XCTAssertGreaterThanOrEqual(pin.frame.height, 7)
+            XCTAssertGreaterThanOrEqual(pin.frame.width, 24)
+        }
+    }
+
     private func annotation(_ tool: AnnotationTool, from start: CGPoint, to end: CGPoint) -> Annotation {
         Annotation(tool: tool, start: start, end: end, color: .red, strokeWidth: 2, fontSize: 24)
     }

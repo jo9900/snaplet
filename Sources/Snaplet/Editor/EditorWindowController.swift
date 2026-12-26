@@ -11,7 +11,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     init(image: CGImage, pointSize: CGSize) {
         annotationDocument = AnnotationDocument(image: image, pointSize: pointSize, defaults: .standard)
         let visibleSize = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1200, height: 900)
-        let minimum = NSSize(width: 860, height: 440)
+        let minimum = NSSize(width: 920, height: 440)
         // Fit the window to the screenshot, including the canvas margin and the toolbar.
         let size = NSSize(width: min(max(minimum.width, pointSize.width + 2 * AnnotationCanvasView.margin),
                                      visibleSize.width - 80),
@@ -69,7 +69,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         } catch { showError(error) }
     }
 
-    private func pinImage() {
+    func pinImage() {
         guard let image = annotationDocument.renderedImage() else {
             showError(ExportError.renderFailed)
             return

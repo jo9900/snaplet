@@ -6,11 +6,11 @@ final class PinnedImageWindow: NSPanel {
     var onEdit: (() -> Void)?
     var onClose: (() -> Void)?
     private let image: CGImage
-    private let heightRatio: CGFloat
+    private let pointSize: CGSize
 
     init(image: CGImage, pointSize: CGSize, near editor: NSWindow) {
         self.image = image
-        heightRatio = pointSize.height / pointSize.width
+        self.pointSize = pointSize
         let visible = (editor.screen ?? NSScreen.main)?.visibleFrame ?? editor.frame
         let scale = min(1, visible.width * 0.6 / pointSize.width, visible.height * 0.6 / pointSize.height)
         let size = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
@@ -47,9 +47,12 @@ final class PinnedImageWindow: NSPanel {
     /// Resizes around the center and keeps the screenshot's proportions.
     func zoom(by factor: CGFloat) {
         guard factor.isFinite, factor > 0 else { return }
-        let limit = (screen ?? NSScreen.main)?.visibleFrame.width ?? 2000
-        let width = min(max(80, frame.width * factor), max(80, limit))
-        let size = CGSize(width: width, height: width * heightRatio)
+        let visible = (screen ?? NSScreen.main)?.visibleFrame.size ?? CGSize(width: 1200, height: 800)
+        let largest = min(visible.width / pointSize.width, visible.height / pointSize.height)
+        // Stay large enough to grab, without enlarging screenshots that start out smaller.
+        let smallest = min(largest, 1, max(80 / pointSize.width, 24 / pointSize.height))
+        let scale = min(largest, max(smallest, frame.width / pointSize.width * factor))
+        let size = CGSize(width: pointSize.width * scale, height: pointSize.height * scale)
         setFrame(CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
                         width: size.width, height: size.height), display: true)
     }
