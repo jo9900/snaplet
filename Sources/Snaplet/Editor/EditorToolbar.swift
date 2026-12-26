@@ -2,11 +2,11 @@ import SwiftUI
 
 struct EditorToolbar: View {
     @Bindable var document: AnnotationDocument
-    let copied: Bool
     let copy: () -> Void
+    let pin: () -> Void
     let save: () -> Void
 
-    private var editsText: Bool { document.tool == .text || document.selectedAnnotation?.tool == .text }
+    private var editsText: Bool { document.styleTool.usesFontSize }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -19,25 +19,27 @@ struct EditorToolbar: View {
                                         in: RoundedRectangle(cornerRadius: 6))
                             .foregroundStyle(document.tool == tool ? Color.accentColor : .primary)
                     }
-                    .buttonStyle(.plain).help(tool.title).accessibilityLabel(tool.title)
+                    .buttonStyle(.plain)
+                    .help("\(tool.title) (\(tool.shortcut.uppercased()))").accessibilityLabel(tool.title)
                     .accessibilityAddTraits(document.tool == tool ? [.isSelected] : [])
                 }
             }
             Divider().frame(height: 22)
-            ColorPicker("Color", selection: Binding(get: { Color(nsColor: document.color) }, set: {
-                document.setColor(NSColor($0))
-            }), supportsOpacity: false)
-            .labelsHidden().help("Annotation color")
-            HStack(spacing: 5) {
-                Text("\(Int(editsText ? document.fontSize : document.strokeWidth))")
-                    .font(.caption).monospacedDigit().frame(width: 22)
-                Slider(value: Binding(get: { editsText ? document.fontSize : document.strokeWidth }, set: {
-                    if editsText { document.setFontSize($0) } else { document.setStrokeWidth($0) }
-                }), in: editsText ? 8...200 : 1...30, step: 1, onEditingChanged: styleEditingChanged)
-                    .frame(width: 80)
-                    .accessibilityLabel(editsText ? "Text size" : "Stroke width")
-                    .help(editsText ? "Text size" : "Stroke width")
+            Group {
+                ColorControls(document: document)
+                HStack(spacing: 5) {
+                    Text("\(Int(editsText ? document.fontSize : document.strokeWidth))")
+                        .font(.caption).monospacedDigit().frame(width: 22)
+                    Slider(value: Binding(get: { editsText ? document.fontSize : document.strokeWidth }, set: {
+                        if editsText { document.setFontSize($0) } else { document.setStrokeWidth($0) }
+                    }), in: editsText ? 8...200 : 1...30, step: 1, onEditingChanged: styleEditingChanged)
+                        .frame(width: 80)
+                        .accessibilityLabel(editsText ? "Text size" : "Stroke width")
+                        .help(editsText ? "Text size" : "Stroke width")
+                }
             }
+            // Redactions have a fixed appearance.
+            .disabled(document.styleTool == .redact)
             Spacer(minLength: 0)
             HStack(spacing: 10) {
                 Button { document.undo() } label: { Image(systemName: "arrow.uturn.backward") }
@@ -45,10 +47,14 @@ struct EditorToolbar: View {
                 Button { document.redo() } label: { Image(systemName: "arrow.uturn.forward") }
                     .disabled(!document.canRedo).help("Redo (⇧⌘Z)").accessibilityLabel("Redo")
             }.buttonStyle(.borderless)
+            Button(action: pin) { Image(systemName: "pin") }
+                .keyboardShortcut("p", modifiers: .command)
+                .help("Pin to screen (⌘P)").accessibilityLabel("Pin to screen")
             Button(action: copy) {
-                Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                Label(document.showsCopied ? "Copied" : "Copy",
+                      systemImage: document.showsCopied ? "checkmark" : "doc.on.doc")
             }
-            .keyboardShortcut("c", modifiers: [.command, .shift]).help("Copy image (⇧⌘C)")
+            .keyboardShortcut("c", modifiers: [.command, .shift]).help("Copy image (⌘C)")
             Button(action: save) { Image(systemName: "square.and.arrow.down") }
                 .keyboardShortcut("s", modifiers: .command)
                 .help("Save PNG… (⌘S)").accessibilityLabel("Save PNG")
@@ -58,5 +64,29 @@ struct EditorToolbar: View {
     private func styleEditingChanged(_ editing: Bool) {
         if editing { document.beginStyleChange() }
         else { document.finishStyleChange() }
+    }
+}
+
+private struct ColorControls: View {
+    @Bindable var document: AnnotationDocument
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(AnnotationStyles.presets, id: \.name) { preset in
+                let selected = AnnotationStyles.matches(preset.color, document.color)
+                Button { document.setColor(preset.color) } label: {
+                    Circle().fill(Color(nsColor: preset.color)).frame(width: 14, height: 14)
+                        .overlay(Circle().strokeBorder(.primary.opacity(0.2)))
+                        .padding(3)
+                        .overlay(Circle().strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2))
+                }
+                .buttonStyle(.plain).help(preset.name).accessibilityLabel(preset.name)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+            }
+            ColorPicker("Color", selection: Binding(get: { Color(nsColor: document.color) }, set: {
+                document.setColor(NSColor($0))
+            }), supportsOpacity: false)
+            .labelsHidden().help("More colors").accessibilityLabel("More colors")
+        }
     }
 }

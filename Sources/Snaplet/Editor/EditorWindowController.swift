@@ -6,23 +6,30 @@ import UniformTypeIdentifiers
 final class EditorWindowController: NSWindowController, NSWindowDelegate {
     let annotationDocument: AnnotationDocument
     var onClose: (() -> Void)?
+    var onPin: ((CGImage) -> Void)?
 
     init(image: CGImage, pointSize: CGSize) {
-        annotationDocument = AnnotationDocument(image: image, pointSize: pointSize)
+        annotationDocument = AnnotationDocument(image: image, pointSize: pointSize, defaults: .standard)
         let visibleSize = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1200, height: 900)
-        let size = NSSize(width: min(1040, visibleSize.width - 80), height: min(760, visibleSize.height - 80))
+        let minimum = NSSize(width: 860, height: 440)
+        // Fit the window to the screenshot, including the canvas margin and the toolbar.
+        let size = NSSize(width: min(max(minimum.width, pointSize.width + 2 * AnnotationCanvasView.margin),
+                                     visibleSize.width - 80),
+                          height: min(max(minimum.height, pointSize.height + 2 * AnnotationCanvasView.margin + 56),
+                                      visibleSize.height - 80))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
-        window.title = "Snaplet"
-        window.minSize = NSSize(width: 740, height: 440)
+        window.title = "Snaplet – \(image.width) × \(image.height) px"
+        window.minSize = minimum
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         super.init(window: window)
         window.delegate = self
         window.contentView = NSHostingView(rootView: EditorView(document: annotationDocument, copy: { [weak self] in
-            self?.copyImage() ?? false
-        }, save: { [weak self] in self?.saveImage() }))
+            self?.copyImage()
+        }, pin: { [weak self] in self?.pinImage() }, save: { [weak self] in self?.saveImage() }))
+        annotationDocument.copyImage = { [weak self] in self?.copyImage() }
         window.center()
     }
 
@@ -52,18 +59,23 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         return data
     }
 
-    @discardableResult
-    private func copyImage() -> Bool {
+    private func copyImage() {
         do {
             let data = try pngData()
             NSPasteboard.general.clearContents()
             guard NSPasteboard.general.setData(data, forType: .png) else { throw ExportError.clipboardFailed }
             annotationDocument.markExported()
-            return true
-        } catch {
-            showError(error)
-            return false
+            annotationDocument.showsCopied = true
+        } catch { showError(error) }
+    }
+
+    private func pinImage() {
+        guard let image = annotationDocument.renderedImage() else {
+            showError(ExportError.renderFailed)
+            return
         }
+        annotationDocument.markExported()
+        onPin?(image)
     }
 
     private func saveImage() {
@@ -74,6 +86,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             panel.allowedContentTypes = [.png]
             panel.canCreateDirectories = true
             let formatter = DateFormatter()
+            // Keep file names Gregorian even when the system uses another calendar.
+            formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
             panel.nameFieldStringValue = "Snaplet \(formatter.string(from: Date())).png"
             panel.beginSheetModal(for: window) { [weak self] response in
