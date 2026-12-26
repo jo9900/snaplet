@@ -9,7 +9,8 @@ final class CaptureCoordinator {
     private var windows: [RegionSelectionWindow] = []
     private var continuation: CheckedContinuation<CapturedImage?, Error>?
 
-    func captureRegion() async throws -> CapturedImage? {
+    /// Snaplet's own windows are left out of screenshots, except the given pinned images.
+    func captureRegion(including pinned: Set<CGWindowID> = []) async throws -> CapturedImage? {
         guard !isCapturing else { throw CaptureError.alreadyCapturing }
         isCapturing = true
         cancelled = false
@@ -38,9 +39,10 @@ final class CaptureCoordinator {
         return try await withTaskCancellationHandler {
             do {
                 guard !cancelled, !Task.isCancelled else { return nil }
-                let displays = try await freezeDisplays()
+                let displays = try await freezeDisplays(including: pinned)
+                let windowFrames = WindowFrames.current()
                 guard !cancelled, !Task.isCancelled else { return nil }
-                let result = try await selectRegion(from: displays)
+                let result = try await selectRegion(from: displays, windowFrames: windowFrames)
                 guard !cancelled, !Task.isCancelled else { return nil }
                 completed = result != nil
                 return result
@@ -65,11 +67,12 @@ final class CaptureCoordinator {
         finish(.success(nil))
     }
 
-    private func freezeDisplays() async throws -> [(frame: CGRect, image: CGImage)] {
+    private func freezeDisplays(including pinned: Set<CGWindowID>) async throws -> [(frame: CGRect, image: CGImage)] {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let ownApplications = content.applications.filter {
             $0.processID == ProcessInfo.processInfo.processIdentifier
         }
+        let pinnedWindows = content.windows.filter { pinned.contains($0.windowID) }
         var snapshots: [(frame: CGRect, image: CGImage)] = []
         // Capture every screen before showing any overlay, so overlays never enter a screenshot.
         for screen in NSScreen.screens {
@@ -79,7 +82,7 @@ final class CaptureCoordinator {
                 throw CaptureError.noDisplay
             }
             let filter = SCContentFilter(display: display, excludingApplications: ownApplications,
-                                         exceptingWindows: [])
+                                         exceptingWindows: pinnedWindows)
             let configuration = SCStreamConfiguration()
             let scale = CGFloat(filter.pointPixelScale)
             configuration.width = Int((filter.contentRect.width * scale).rounded())
@@ -95,11 +98,13 @@ final class CaptureCoordinator {
         return snapshots
     }
 
-    private func selectRegion(from displays: [(frame: CGRect, image: CGImage)]) async throws -> CapturedImage? {
+    private func selectRegion(from displays: [(frame: CGRect, image: CGImage)],
+                              windowFrames: [CGRect]) async throws -> CapturedImage? {
         try await withCheckedThrowingContinuation { continuation in
             self.continuation = continuation
             for display in displays {
-                let window = RegionSelectionWindow(image: display.image, frame: display.frame) { [weak self] rect in
+                let window = RegionSelectionWindow(image: display.image, frame: display.frame,
+                                                   windowFrames: windowFrames) { [weak self] rect in
                     guard let self else { return }
                     guard let rect else { self.cancel(); return }
                     let desktopRect = rect.offsetBy(dx: display.frame.minX, dy: display.frame.minY)
@@ -112,7 +117,7 @@ final class CaptureCoordinator {
                     }
                     let pointSize = CGSize(width: crop.width * display.frame.width / pixelSize.width,
                                            height: crop.height * display.frame.height / pixelSize.height)
-                    self.finish(.success(CapturedImage(image: image, pointSize: pointSize)))
+                    self.finish(.success(CapturedImage(image: CapturedImage.detached(image), pointSize: pointSize)))
                 }
                 windows.append(window)
             }

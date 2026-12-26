@@ -4,6 +4,16 @@ import Foundation
 struct CapturedImage {
     let image: CGImage
     let pointSize: CGSize
+
+    /// A cropped CGImage keeps the whole display alive in memory; this copy owns only its pixels.
+    static func detached(_ image: CGImage) -> CGImage {
+        guard let space = image.colorSpace,
+              let context = CGContext(data: nil, width: image.width, height: image.height,
+                                      bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return image }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
+    }
 }
 
 enum CaptureError: LocalizedError {

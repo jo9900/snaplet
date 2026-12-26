@@ -6,6 +6,12 @@ struct SettingsView: View {
     let shortcutAvailable: Bool
     let capture: () -> Void
 
+    static func openCapturePermission() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -27,11 +33,7 @@ struct SettingsView: View {
                 Text("Shortcut in use. Start captures from the menu bar.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Button("Screen capture permission…") {
-                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
-                    NSWorkspace.shared.open(url)
-                }
-            }.font(.caption)
+            Button("Screen capture permission…", action: Self.openCapturePermission).font(.caption)
         }
         .padding(20).frame(width: 340)
         .alert("Couldn’t change launch at login", isPresented: Binding(

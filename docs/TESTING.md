@@ -66,6 +66,10 @@ Use a signed build on macOS 14 and a current macOS version. These are checks to 
 - **Selection:** Capture through both menu and ⌘⇧2. Drag in every direction and cancel with Esc. Click without dragging. Repeat on each display, including a display above or left of the main display and different scaling factors. Disconnect a display before a new capture.
 - **Pixels:** Capture identifiable content near the edges. Check selection boundaries and exported PNG dimensions at Retina and non-Retina scales. Verify the screenshot and annotations have the same orientation.
 - **Shapes:** Draw arrows, lines, rectangles, and ellipses. Change color/width, select, move, resize, and delete. Check short lines, reversed drag directions, and overlapping annotations.
+- **Window capture:** Hover and click windows on every display, including overlapping windows and one spanning two displays. Drag inside a highlighted window. Hold Space to move a selection.
+- **Redaction:** Cover text, export, and confirm that no original pixel remains, including at the edges. Repeat at Retina and non-Retina scales.
+- **Steps and highlighter:** Place several steps, delete one, and continue. Highlight on light and dark content; hold Shift for a straight stroke.
+- **Pins:** Pin, drag, scroll, copy, and double-click to edit. Close with Esc and the hover button. Check another Space and a full-screen app, and capture while a pin is visible.
 - **Text:** Add English, Chinese, emoji, and multiple lines. Edit, recolor, enlarge, shrink, and move text. Cancel empty text entry. Check text near image boundaries and an active text edit during copy/save.
 - **History:** Undo and redo creation, movement, resizing, text edits, style changes, and deletion. Undo all edits and redo them; make a new edit after undo and confirm old redo history is discarded.
 - **Output:** Copy and paste into Preview or another image editor. Save through the native dialog, cancel, overwrite an existing PNG, and handle an unwritable destination without losing the open editor.

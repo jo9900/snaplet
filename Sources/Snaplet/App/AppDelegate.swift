@@ -8,7 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var hotKey: GlobalHotKey?
     private var settingsWindow: NSWindow?
-    private var editors: [UUID: EditorWindowController] = [:]
+    private(set) var editors: [UUID: EditorWindowController] = [:]
+    private(set) var pins: [UUID: PinnedImageWindow] = [:]
     private var captureTask: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -16,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         installMainMenu()
         installStatusMenu()
-        hotKey = GlobalHotKey { [weak self] in self?.newScreenshot() }
+        hotKey = GlobalHotKey { [weak self] in self?.startCapture() }
         if !UserDefaults.standard.bool(forKey: "hasOpenedSnaplet") {
             UserDefaults.standard.set(true, forKey: "hasOpenedSnaplet")
             showSettings()
@@ -52,14 +53,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func newScreenshot() {
+        // Let the status menu or settings button settle before freezing the screen.
+        startCapture(after: .milliseconds(180))
+    }
+
+    private func startCapture(after delay: Duration = .zero) {
         guard captureTask == nil, NSApp.modalWindow == nil else { return }
         captureTask = Task { [weak self] in
             guard let self else { return }
             defer { captureTask = nil }
             do {
-                // Let the status menu dismiss before freezing the screen.
-                try await Task.sleep(for: .milliseconds(180))
-                if let captured = try await capture.captureRegion() {
+                if delay > .zero { try await Task.sleep(for: delay) }
+                let pinned = Set(pins.values.map { CGWindowID($0.windowNumber) })
+                if let captured = try await capture.captureRegion(including: pinned) {
                     openEditor(image: captured.image, pointSize: captured.pointSize)
                 }
             } catch is CancellationError {
@@ -70,14 +76,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func openEditor(image: CGImage, pointSize: CGSize) {
+    @discardableResult
+    func openEditor(image: CGImage, pointSize: CGSize) -> EditorWindowController {
         let id = UUID()
         let controller = EditorWindowController(image: image, pointSize: pointSize)
         controller.onClose = { [weak self] in self?.editors.removeValue(forKey: id) }
+        controller.onPin = { [weak self] image in self?.pin(image, editorID: id) }
         editors[id] = controller
+        show(controller)
+        return controller
+    }
+
+    private func show(_ controller: EditorWindowController) {
         controller.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
         controller.window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The editor stays alive behind its pin, so annotations remain editable.
+    private func pin(_ image: CGImage, editorID id: UUID) {
+        guard let controller = editors[id], let editorWindow = controller.window else { return }
+        let pin = PinnedImageWindow(image: image, pointSize: controller.annotationDocument.pointSize,
+                                    near: editorWindow)
+        pin.onEdit = { [weak self] in
+            self?.removePin(id)
+            self?.show(controller)
+        }
+        pin.onClose = { [weak self] in
+            self?.removePin(id)
+            self?.editors.removeValue(forKey: id)
+        }
+        pins[id] = pin
+        editorWindow.orderOut(nil)
+        pin.makeKeyAndOrderFront(nil)
+    }
+
+    private func removePin(_ id: UUID) {
+        pins.removeValue(forKey: id)?.orderOut(nil)
     }
 
     @objc func showSettings() {
@@ -101,7 +136,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func presentError(_ error: Error) {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert(error: error)
-        alert.runModal()
+        guard case CaptureError.permissionDenied = error else {
+            alert.runModal()
+            return
+        }
+        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: "Cancel")
+        if alert.runModal() == .alertFirstButtonReturn { SettingsView.openCapturePermission() }
     }
 
     private func installStatusMenu() {
@@ -138,6 +179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                        ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
             edit.addItem(withTitle: title, action: Selector(selector), keyEquivalent: key)
         }
+        edit.addItem(withTitle: "Duplicate", action: #selector(AnnotationCanvasView.duplicate(_:)), keyEquivalent: "d")
         main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
         let windowMenu = NSMenu(title: "Window")
         windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
