@@ -6,6 +6,7 @@
 - Keep App Sandbox enabled. Save through the system save panel and keep captures local.
 - Annotation preview and export must use the same renderer. Preserve source pixel
   dimensions; document coordinates are logical points with the origin at the top left.
+- Redaction must stay opaque and must never derive its pattern from the covered pixels.
 - Finish pending text input before export, and preserve Chinese input method composition.
   Group each gesture into one undo operation. Cancel must restore the prior state.
 - Keep files focused and reasonably short. Change only the requested behavior.

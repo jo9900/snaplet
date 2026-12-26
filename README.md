@@ -15,8 +15,12 @@ The canvas above shows a synthetic sample screenshot, with a text and arrow anno
 ## Features
 
 - Select an area of the screen from the menu bar or with **⌘⇧2**.
-- Add text, arrows, lines, rectangles, and ellipses.
+- Click a window to capture its visible area, or hold **Space** while dragging to move the selection.
+- Add text, arrows, lines, rectangles, ellipses, numbered steps, and highlighter strokes.
+- Redact private details with an opaque mosaic that is never derived from the pixels it covers.
+- Pin a screenshot above other windows, resize it by scrolling, and double-click to edit it again.
 - Change colors, stroke widths, and text sizes; move and resize annotations.
+- Pick a common color in one click. Snaplet remembers your last colors and sizes.
 - Undo and redo edits.
 - Copy the annotated screenshot to the clipboard or save a PNG at its original pixel resolution.
 - Optional launch at login, disabled by default.
@@ -48,9 +52,17 @@ After adding or removing source files, install [XcodeGen](https://github.com/yon
 
 1. Launch Snaplet and click its menu bar icon, or press **⌘⇧2**.
 2. Allow screen capture when macOS asks. You can change access in **System Settings → Privacy & Security → Screen & System Audio Recording** (called **Screen Recording** on older macOS versions). Relaunch if macOS requests it.
-3. Drag to choose a region. **Esc** cancels capture.
+3. Click a window, or drag to choose a region. **Return** captures the full screen. **Esc** cancels capture.
 4. Choose a drawing tool or add text. Select an annotation to move it, resize it, or update its style.
-5. Copy the image or save it as PNG. A cancelled save keeps the editor open.
+5. Copy the image with **⌘C**, save it as PNG with **⌘S**, or pin it with **⌘P**. A cancelled save keeps the editor open.
+
+| Key | Tool | Key | Action |
+| --- | --- | --- | --- |
+| V | Select | Arrow keys | Move the selection 1 pt (**⇧**: 10 pt) |
+| A / L | Arrow / line | ⌘D | Duplicate |
+| R / O | Rectangle / ellipse | Delete | Remove |
+| T / N | Text / numbered step | ⌘Z / ⇧⌘Z | Undo / redo |
+| H / X | Highlighter / redact | ⇧ while drawing | Straight lines, squares, circles |
 
 Turn on **Launch at Login** in Settings if you want Snaplet available after signing in. Keep the installed app in a stable location, such as `/Applications`, before enabling it.
 
@@ -59,7 +71,7 @@ The system labels screenshot permission as screen recording because both use the
 ## Project layout
 
 ```text
-Sources/Snaplet/    App, capture, annotation editor, and settings
+Sources/Snaplet/    App, capture, annotation editor, pins, and settings
 Tests/SnapletTests/ Behavior and image-output checks
 Resources/           Icon, app metadata, sandbox entitlements, privacy manifest
 scripts/             Build, test, and original icon generation
