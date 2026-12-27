@@ -167,7 +167,9 @@ final class NewToolTests: XCTestCase {
         let document = AnnotationDocument(image: try image(), pointSize: size)
         let editor = EditorWindowController(image: try image(), pointSize: size)
         let window = try XCTUnwrap(editor.window)
+        // SwiftUI updates sizing constraints after the first layout, not during it.
         window.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         XCTAssertEqual(window.minSize, NSSize(width: 920, height: 440))
         let minimum = window.minSize.width
         XCTAssertLessThanOrEqual(NSHostingView(rootView: ShortcutBar(document: document)).fittingSize.width, minimum)

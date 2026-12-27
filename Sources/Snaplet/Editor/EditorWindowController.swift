@@ -22,7 +22,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = "Snaplet – \(image.width) × \(image.height) px"
-        window.minSize = minimum
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         super.init(window: window)
@@ -30,9 +29,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         let content = NSHostingView(rootView: EditorView(document: annotationDocument, copy: { [weak self] in
             self?.copyImage()
         }, pin: { [weak self] in self?.pinImage() }, save: { [weak self] in self?.saveImage() }))
-        // Otherwise the hosting view replaces the window's minimum size with its own.
-        content.sizingOptions = []
-        window.contentView = content
+        // As the content view itself, the hosting view would replace the window's minimum size after layout.
+        let container = NSView(frame: NSRect(origin: .zero, size: size))
+        content.frame = container.bounds
+        content.autoresizingMask = [.width, .height]
+        container.addSubview(content)
+        window.contentView = container
+        window.minSize = minimum
         annotationDocument.copyImage = { [weak self] in self?.copyImage() }
         window.center()
     }
