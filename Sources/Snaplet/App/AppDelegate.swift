@@ -8,7 +8,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var hotKey: GlobalHotKey?
     private var settingsWindow: NSWindow?
-    private var editors: [UUID: EditorWindowController] = [:]
+    private(set) var editors: [UUID: EditorWindowController] = [:]
+    private(set) var pins: [UUID: PinnedImageWindow] = [:]
     private var captureTask: Task<Void, Never>?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -16,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         installMainMenu()
         installStatusMenu()
-        hotKey = GlobalHotKey { [weak self] in self?.newScreenshot() }
+        hotKey = GlobalHotKey { [weak self] in self?.startCapture() }
         if !UserDefaults.standard.bool(forKey: "hasOpenedSnaplet") {
             UserDefaults.standard.set(true, forKey: "hasOpenedSnaplet")
             showSettings()
@@ -44,22 +45,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let alert = NSAlert()
-        alert.messageText = "Quit without saving your annotations?"
-        alert.informativeText = "One or more screenshots have changes that haven’t been copied or saved."
-        alert.addButton(withTitle: "Keep Editing")
-        alert.addButton(withTitle: "Discard and Quit")
+        alert.messageText = String(localized: "Quit without saving your annotations?")
+        alert.informativeText = String(localized: "One or more screenshots have changes that haven’t been copied or saved.")
+        alert.addButton(withTitle: String(localized: "Keep Editing"))
+        alert.addButton(withTitle: String(localized: "Discard and Quit"))
         return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
     }
 
     @objc func newScreenshot() {
+        // Let the status menu or settings button settle before freezing the screen.
+        startCapture(after: .milliseconds(180))
+    }
+
+    private func startCapture(after delay: Duration = .zero) {
         guard captureTask == nil, NSApp.modalWindow == nil else { return }
         captureTask = Task { [weak self] in
             guard let self else { return }
             defer { captureTask = nil }
             do {
-                // Let the status menu dismiss before freezing the screen.
-                try await Task.sleep(for: .milliseconds(180))
-                if let captured = try await capture.captureRegion() {
+                if delay > .zero { try await Task.sleep(for: delay) }
+                let pinned = Set(pins.values.map { CGWindowID($0.windowNumber) })
+                if let captured = try await capture.captureRegion(including: pinned) {
                     openEditor(image: captured.image, pointSize: captured.pointSize)
                 }
             } catch is CancellationError {
@@ -70,14 +76,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func openEditor(image: CGImage, pointSize: CGSize) {
+    @discardableResult
+    func openEditor(image: CGImage, pointSize: CGSize) -> EditorWindowController {
         let id = UUID()
         let controller = EditorWindowController(image: image, pointSize: pointSize)
         controller.onClose = { [weak self] in self?.editors.removeValue(forKey: id) }
+        controller.onPin = { [weak self] image in self?.pin(image, editorID: id) }
         editors[id] = controller
+        show(controller)
+        return controller
+    }
+
+    private func show(_ controller: EditorWindowController) {
         controller.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
         controller.window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// The editor stays alive behind its pin, so annotations remain editable.
+    private func pin(_ image: CGImage, editorID id: UUID) {
+        guard let controller = editors[id], let editorWindow = controller.window else { return }
+        let pin = PinnedImageWindow(image: image, pointSize: controller.annotationDocument.pointSize,
+                                    near: editorWindow)
+        pin.onEdit = { [weak self] in
+            self?.removePin(id)
+            self?.show(controller)
+        }
+        pin.onClose = { [weak self] in
+            self?.removePin(id)
+            self?.editors.removeValue(forKey: id)
+        }
+        pins[id] = pin
+        editorWindow.orderOut(nil)
+        pin.makeKeyAndOrderFront(nil)
+    }
+
+    private func removePin(_ id: UUID) {
+        pins.removeValue(forKey: id)?.orderOut(nil)
     }
 
     @objc func showSettings() {
@@ -101,7 +136,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func presentError(_ error: Error) {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert(error: error)
-        alert.runModal()
+        guard case CaptureError.permissionDenied = error else {
+            alert.runModal()
+            return
+        }
+        alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        if alert.runModal() == .alertFirstButtonReturn { SettingsView.openCapturePermission() }
     }
 
     private func installStatusMenu() {
@@ -109,15 +150,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "Snaplet")
         image?.isTemplate = true
         item.button?.image = image
-        item.button?.toolTip = "Snaplet — Capture & annotate"
+        item.button?.toolTip = String(localized: "Snaplet — Capture & annotate")
         let menu = NSMenu()
-        let captureItem = menu.addItem(withTitle: "New Screenshot", action: #selector(newScreenshot), keyEquivalent: "2")
+        let captureItem = menu.addItem(withTitle: String(localized: "New Screenshot"), action: #selector(newScreenshot), keyEquivalent: "2")
         captureItem.keyEquivalentModifierMask = [.command, .shift]
         captureItem.target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Snaplet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Snaplet"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         statusItem = item
     }
@@ -125,24 +166,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func installMainMenu() {
         let main = NSMenu()
         let app = NSMenu()
-        app.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Quit Snaplet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: String(localized: "Quit Snaplet"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(withTitle: "Snaplet", action: nil, keyEquivalent: "").submenu = app
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: #selector(AnnotationCanvasView.undo(_:)), keyEquivalent: "z")
-        let redo = edit.addItem(withTitle: "Redo", action: #selector(AnnotationCanvasView.redo(_:)), keyEquivalent: "z")
+        let edit = NSMenu(title: String(localized: "Edit"))
+        edit.addItem(withTitle: String(localized: "Undo"), action: #selector(AnnotationCanvasView.undo(_:)), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: String(localized: "Redo"), action: #selector(AnnotationCanvasView.redo(_:)), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(.separator())
-        for (title, selector, key) in [("Cut", "cut:", "x"), ("Copy", "copy:", "c"),
-                                       ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
+        for (title, selector, key) in [(String(localized: "Cut"), "cut:", "x"), (String(localized: "Copy"), "copy:", "c"),
+                                       (String(localized: "Paste"), "paste:", "v"), (String(localized: "Select All"), "selectAll:", "a")] {
             edit.addItem(withTitle: title, action: Selector(selector), keyEquivalent: key)
         }
-        main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        main.addItem(withTitle: "Window", action: nil, keyEquivalent: "").submenu = windowMenu
+        edit.addItem(withTitle: String(localized: "Duplicate"), action: #selector(AnnotationCanvasView.duplicate(_:)), keyEquivalent: "d")
+        main.addItem(withTitle: String(localized: "Edit"), action: nil, keyEquivalent: "").submenu = edit
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        main.addItem(withTitle: String(localized: "Window"), action: nil, keyEquivalent: "").submenu = windowMenu
         NSApp.windowsMenu = windowMenu
         NSApp.mainMenu = main
     }

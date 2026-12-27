@@ -3,6 +3,7 @@ import AppKit
 extension AnnotationCanvasView {
     func beginGesture(_ event: NSEvent) {
         finishTextEditing()
+        document.commitTransaction()
         window?.makeFirstResponder(self)
         let point = imagePoint(for: event, clamped: false)
         guard CGRect(origin: .zero, size: document.pointSize).contains(point) else { return }
@@ -14,13 +15,16 @@ extension AnnotationCanvasView {
                 beginTextEditing(text, isNew: false)
                 return
             }
-            if let selected = document.selectedAnnotation,
-               let handle = selected.handles.firstIndex(where: { hypot($0.x - point.x, $0.y - point.y) < 8 / scale }) {
-                originalAnnotation = selected
-                drag = .resizing(handle)
-                document.beginTransaction()
-                return
-            }
+        }
+        // Handles work with every drawing tool, so a new shape can be adjusted right away.
+        if document.tool != .text, let selected = document.selectedAnnotation,
+           let handle = selected.handles.firstIndex(where: { hypot($0.x - point.x, $0.y - point.y) < 8 / scale }) {
+            originalAnnotation = selected
+            drag = .resizing(handle)
+            document.beginTransaction()
+            return
+        }
+        if document.tool == .select {
             let hit = document.annotations.reversed().first { $0.contains(point, tolerance: 6 / scale) }
             document.select(hit?.id)
             guard let hit else { needsDisplay = true; return }
@@ -32,11 +36,13 @@ extension AnnotationCanvasView {
             return
         } else {
             document.beginTransaction()
-            let annotation = document.makeAnnotation(at: point)
+            let isStep = document.tool == .step
+            var annotation = document.makeAnnotation(at: point)
+            if isStep { annotation = annotation.moved(by: .zero, within: document.pointSize) }
             originalAnnotation = annotation
             document.update(annotation)
             document.select(annotation.id)
-            drag = .drawing
+            drag = isStep ? .moving : .drawing
         }
         document.beginTransaction()
         needsDisplay = true
@@ -51,6 +57,10 @@ extension AnnotationCanvasView {
             if event.modifierFlags.contains(.shift) { point = constrained(point, for: original) }
             var annotation = original
             annotation.end = point
+            if original.tool == .highlighter {
+                let drawn = document.selectedAnnotation?.points ?? original.points
+                annotation.points = event.modifierFlags.contains(.shift) ? [original.start, point] : drawn + [point]
+            }
             result = annotation
         case .moving:
             result = original.moved(by: CGSize(width: point.x - dragStart.x, height: point.y - dragStart.y),
@@ -59,7 +69,7 @@ extension AnnotationCanvasView {
             result = original.resized(handle: handle, to: point).moved(by: .zero, within: document.pointSize)
         }
         document.update(result)
-        if result.tool == .text { document.fontSize = result.fontSize }
+        if result.tool.usesFontSize { document.fontSize = result.fontSize }
         needsDisplay = true
     }
 
@@ -70,6 +80,10 @@ extension AnnotationCanvasView {
             let tooSmall: Bool
             if selected.tool == .line || selected.tool == .arrow {
                 tooSmall = hypot(selected.end.x - selected.start.x, selected.end.y - selected.start.y) < 2
+            } else if selected.tool == .highlighter {
+                tooSmall = selected.points.allSatisfy {
+                    hypot($0.x - selected.start.x, $0.y - selected.start.y) < 2
+                }
             } else {
                 tooSmall = selected.bounds.width < 2 || selected.bounds.height < 2
             }
