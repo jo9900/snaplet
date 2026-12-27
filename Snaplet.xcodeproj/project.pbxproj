@@ -35,6 +35,8 @@
 		75E5F69A20BE51A194E23D28 /* NewToolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD20C1E6BD8AEA7A5E73C355 /* NewToolTests.swift */; };
 		36962C041500D7EAC275D472 /* PinnedImageWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591AA587375EAD1CDAE8978C /* PinnedImageWindow.swift */; };
 		260B6DB5624EE0134207CFD3 /* ShortcutBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE2D6FFBB17AD8734514904 /* ShortcutBar.swift */; };
+		40D01A79B63F2E301C4C70AE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 490D02A6D1E8D06C018C47CE /* Localizable.xcstrings */; };
+		D5BDBF238DF3528B0EFAC35B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 48E0611771A76B63D612BA8D /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +80,8 @@
 		CD20C1E6BD8AEA7A5E73C355 /* NewToolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewToolTests.swift; sourceTree = "<group>"; };
 		591AA587375EAD1CDAE8978C /* PinnedImageWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedImageWindow.swift; sourceTree = "<group>"; };
 		4CE2D6FFBB17AD8734514904 /* ShortcutBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutBar.swift; sourceTree = "<group>"; };
+		490D02A6D1E8D06C018C47CE /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		48E0611771A76B63D612BA8D /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -161,6 +165,8 @@
 			children = (
 				47CCFF88143B2FF177BE63D3 /* Assets.xcassets */,
 				03CD673EA798393EB5FB99C8 /* PrivacyInfo.xcprivacy */,
+				48E0611771A76B63D612BA8D /* InfoPlist.xcstrings */,
+				490D02A6D1E8D06C018C47CE /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -276,7 +282,14 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
+				es,
+				fr,
+				ja,
+				ko,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 714FF84FFB96F257C0CE5FCB;
 			minimizedProjectReferenceProxies = 1;
@@ -298,6 +311,8 @@
 			files = (
 				BD04EB9DC1ADD34AEC425F6F /* Assets.xcassets in Resources */,
 				DF114667C76B8D8153EA8B4A /* PrivacyInfo.xcprivacy in Resources */,
+				D5BDBF238DF3528B0EFAC35B /* InfoPlist.xcstrings in Resources */,
+				40D01A79B63F2E301C4C70AE /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

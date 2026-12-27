@@ -53,8 +53,8 @@ final class AnnotationCanvasView: NSView {
         document.commitEditing = { [weak self] in self?.finishTextEditing() }
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Screenshot annotation canvas")
-        setAccessibilityHelp("Choose a drawing tool, then drag on the screenshot. Select annotations to move or resize. Arrow keys move the selection. Double-click text to edit.")
+        setAccessibilityLabel(String(localized: "Screenshot annotation canvas"))
+        setAccessibilityHelp(String(localized: "Choose a drawing tool, then drag on the screenshot. Select annotations to move or resize. Arrow keys move the selection. Double-click text to edit."))
     }
 
     required init?(coder: NSCoder) { nil }

@@ -45,10 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let alert = NSAlert()
-        alert.messageText = "Quit without saving your annotations?"
-        alert.informativeText = "One or more screenshots have changes that haven’t been copied or saved."
-        alert.addButton(withTitle: "Keep Editing")
-        alert.addButton(withTitle: "Discard and Quit")
+        alert.messageText = String(localized: "Quit without saving your annotations?")
+        alert.informativeText = String(localized: "One or more screenshots have changes that haven’t been copied or saved.")
+        alert.addButton(withTitle: String(localized: "Keep Editing"))
+        alert.addButton(withTitle: String(localized: "Discard and Quit"))
         return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
     }
 
@@ -140,8 +140,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             alert.runModal()
             return
         }
-        alert.addButton(withTitle: "Open System Settings")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         if alert.runModal() == .alertFirstButtonReturn { SettingsView.openCapturePermission() }
     }
 
@@ -150,15 +150,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "Snaplet")
         image?.isTemplate = true
         item.button?.image = image
-        item.button?.toolTip = "Snaplet — Capture & annotate"
+        item.button?.toolTip = String(localized: "Snaplet — Capture & annotate")
         let menu = NSMenu()
-        let captureItem = menu.addItem(withTitle: "New Screenshot", action: #selector(newScreenshot), keyEquivalent: "2")
+        let captureItem = menu.addItem(withTitle: String(localized: "New Screenshot"), action: #selector(newScreenshot), keyEquivalent: "2")
         captureItem.keyEquivalentModifierMask = [.command, .shift]
         captureItem.target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Snaplet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: String(localized: "Quit Snaplet"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         statusItem = item
     }
@@ -166,25 +166,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func installMainMenu() {
         let main = NSMenu()
         let app = NSMenu()
-        app.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
         app.addItem(.separator())
-        app.addItem(withTitle: "Quit Snaplet", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: String(localized: "Quit Snaplet"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         main.addItem(withTitle: "Snaplet", action: nil, keyEquivalent: "").submenu = app
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: #selector(AnnotationCanvasView.undo(_:)), keyEquivalent: "z")
-        let redo = edit.addItem(withTitle: "Redo", action: #selector(AnnotationCanvasView.redo(_:)), keyEquivalent: "z")
+        let edit = NSMenu(title: String(localized: "Edit"))
+        edit.addItem(withTitle: String(localized: "Undo"), action: #selector(AnnotationCanvasView.undo(_:)), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: String(localized: "Redo"), action: #selector(AnnotationCanvasView.redo(_:)), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         edit.addItem(.separator())
-        for (title, selector, key) in [("Cut", "cut:", "x"), ("Copy", "copy:", "c"),
-                                       ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] {
+        for (title, selector, key) in [(String(localized: "Cut"), "cut:", "x"), (String(localized: "Copy"), "copy:", "c"),
+                                       (String(localized: "Paste"), "paste:", "v"), (String(localized: "Select All"), "selectAll:", "a")] {
             edit.addItem(withTitle: title, action: Selector(selector), keyEquivalent: key)
         }
-        edit.addItem(withTitle: "Duplicate", action: #selector(AnnotationCanvasView.duplicate(_:)), keyEquivalent: "d")
-        main.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        main.addItem(withTitle: "Window", action: nil, keyEquivalent: "").submenu = windowMenu
+        edit.addItem(withTitle: String(localized: "Duplicate"), action: #selector(AnnotationCanvasView.duplicate(_:)), keyEquivalent: "d")
+        main.addItem(withTitle: String(localized: "Edit"), action: nil, keyEquivalent: "").submenu = edit
+        let windowMenu = NSMenu(title: String(localized: "Window"))
+        windowMenu.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: String(localized: "Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        main.addItem(withTitle: String(localized: "Window"), action: nil, keyEquivalent: "").submenu = windowMenu
         NSApp.windowsMenu = windowMenu
         NSApp.mainMenu = main
     }

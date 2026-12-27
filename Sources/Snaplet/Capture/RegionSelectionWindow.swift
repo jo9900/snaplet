@@ -46,8 +46,8 @@ private final class RegionSelectionView: NSView {
         super.init(frame: frame)
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Screenshot region selection")
-        setAccessibilityHelp("Click a window or drag to select a region. Press Return to capture this display, or Escape to cancel.")
+        setAccessibilityLabel(String(localized: "Screenshot region selection"))
+        setAccessibilityHelp(String(localized: "Click a window or drag to select a region. Press Return to capture this display, or Escape to cancel."))
     }
 
     required init?(coder: NSCoder) { nil }
@@ -93,8 +93,8 @@ private final class RegionSelectionView: NSView {
             context.fill(bounds)
         }
         context.restoreGState()
-        drawCaption(selection == nil ? "Click a window or drag a region  ·  Return: full screen  ·  Esc: cancel"
-                        : "Hold Space: move selection  ·  Esc: cancel",
+        drawCaption(selection == nil ? String(localized: "Click a window or drag a region  ·  Return: full screen  ·  Esc: cancel")
+                        : String(localized: "Hold Space: move selection  ·  Esc: cancel"),
                     at: CGPoint(x: bounds.midX, y: 32))
         if let target, target.width > 1, target.height > 1 {
             let scaleX = CGFloat(image.width) / bounds.width

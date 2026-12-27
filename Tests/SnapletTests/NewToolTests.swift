@@ -172,7 +172,22 @@ final class NewToolTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         XCTAssertEqual(window.minSize, NSSize(width: 920, height: 440))
         let minimum = window.minSize.width
-        XCTAssertLessThanOrEqual(NSHostingView(rootView: ShortcutBar(document: document)).fittingSize.width, minimum)
+        for language in ["en", "zh-Hans", "zh-Hant", "ja", "ko", "de", "fr", "es"] {
+            let bar = ShortcutBar(document: document).hints(spacing: 6).font(.system(size: 11)).lineLimit(1)
+                .environment(\.locale, Locale(identifier: language))
+            XCTAssertLessThanOrEqual(NSHostingView(rootView: bar).fittingSize.width, minimum, language)
+        }
+    }
+
+    func testEveryLanguageIsBundledWithTheSameStrings() throws {
+        let app = Bundle(for: AppDelegate.self)
+        for language in ["zh-Hans", "zh-Hant", "ja", "ko", "de", "fr", "es"] {
+            let path = try XCTUnwrap(app.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["Redact", "New Screenshot", "Copied", "Discard these annotations?"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: key, table: nil), key, "\(language): \(key)")
+            }
+        }
     }
 
     func testPinnedImagesStayWithinTheScreenAndLargeEnoughToGrab() throws {

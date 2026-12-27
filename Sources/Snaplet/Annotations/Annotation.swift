@@ -4,13 +4,17 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
     case select, arrow, line, rectangle, ellipse, text, step, highlighter, redact
 
     var id: String { rawValue }
-    var title: String { self == .step ? "Numbered Step" : rawValue.capitalized }
-    /// Fits the shortcut bar.
-    var shortTitle: String {
+    var title: String {
         switch self {
-        case .step: "Step"
-        case .highlighter: "Highlight"
-        default: title
+        case .select: String(localized: "Select")
+        case .arrow: String(localized: "Arrow")
+        case .line: String(localized: "Line")
+        case .rectangle: String(localized: "Rectangle")
+        case .ellipse: String(localized: "Ellipse")
+        case .text: String(localized: "Text")
+        case .step: String(localized: "Numbered Step")
+        case .highlighter: String(localized: "Highlighter")
+        case .redact: String(localized: "Redact")
         }
     }
     var systemImage: String {

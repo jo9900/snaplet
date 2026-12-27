@@ -46,10 +46,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         annotationDocument.commitEditing?()
         guard annotationDocument.hasUnsavedChanges else { return true }
         let alert = NSAlert()
-        alert.messageText = "Discard these annotations?"
-        alert.informativeText = "Copy or save your screenshot to keep your latest changes."
-        alert.addButton(withTitle: "Keep Editing")
-        alert.addButton(withTitle: "Discard")
+        alert.messageText = String(localized: "Discard these annotations?")
+        alert.informativeText = String(localized: "Copy or save your screenshot to keep your latest changes.")
+        alert.addButton(withTitle: String(localized: "Keep Editing"))
+        alert.addButton(withTitle: String(localized: "Discard"))
         return alert.runModal() == .alertSecondButtonReturn
     }
 
@@ -118,8 +118,8 @@ private enum ExportError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .renderFailed: "The screenshot couldn’t be rendered. Your annotations are still here; please try again."
-        case .clipboardFailed: "The clipboard couldn’t be updated. Please try again or save a PNG."
+        case .renderFailed: String(localized: "The screenshot couldn’t be rendered. Your annotations are still here; please try again.")
+        case .clipboardFailed: String(localized: "The clipboard couldn’t be updated. Please try again or save a PNG.")
         }
     }
 }
