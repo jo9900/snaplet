@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import XCTest
 @testable import Snaplet
 
@@ -160,6 +161,13 @@ final class NewToolTests: XCTestCase {
         delegate.pins.values.first?.closePin(nil)
         XCTAssertTrue(delegate.pins.isEmpty)
         XCTAssertTrue(delegate.editors.isEmpty)
+    }
+
+    func testShortcutBarFitsTheSmallestEditorWindow() throws {
+        let document = AnnotationDocument(image: try image(), pointSize: size)
+        let editor = EditorWindowController(image: try image(), pointSize: size)
+        let minimum = try XCTUnwrap(editor.window).minSize.width
+        XCTAssertLessThanOrEqual(NSHostingView(rootView: ShortcutBar(document: document)).fittingSize.width, minimum)
     }
 
     func testPinnedImagesStayWithinTheScreenAndLargeEnoughToGrab() throws {

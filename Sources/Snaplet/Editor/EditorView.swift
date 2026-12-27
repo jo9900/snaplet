@@ -13,6 +13,8 @@ struct EditorView: View {
             Divider()
             AnnotationCanvas(document: document)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Divider()
+            ShortcutBar(document: document)
         }
         .onChange(of: document.hasUnsavedChanges) {
             if document.hasUnsavedChanges { document.showsCopied = false }

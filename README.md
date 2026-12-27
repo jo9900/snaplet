@@ -21,6 +21,7 @@ The canvas above shows a synthetic sample screenshot, with a text and arrow anno
 - Pin a screenshot above other windows, resize it by scrolling, and double-click to edit it again.
 - Change colors, stroke widths, and text sizes; move and resize annotations.
 - Pick a common color in one click. Snaplet remembers your last colors and sizes.
+- See every shortcut in a bar at the bottom of the editor.
 - Undo and redo edits.
 - Copy the annotated screenshot to the clipboard or save a PNG at its original pixel resolution.
 - Optional launch at login, disabled by default.

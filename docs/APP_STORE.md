@@ -1,5 +1,7 @@
 # Mac App Store preparation
 
+Listing copy for the next version is in [APP_STORE_0.2.0.md](APP_STORE_0.2.0.md).
+
 The selected product name is **Snaplet**, with bundle identifier `com.jo9900.Snaplet` and individual developer team **YUAN ZHENG (`54BTJHJKUU`)**. The configured App Store price is **Free**, with no in-app purchases.
 
 The App Store title is **Snaplet: Capture & Annotate** because Apple reported that the standalone name Snaplet was already in use. The installed app and repository retain the name Snaplet.

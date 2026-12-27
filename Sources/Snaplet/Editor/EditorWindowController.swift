@@ -12,10 +12,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         annotationDocument = AnnotationDocument(image: image, pointSize: pointSize, defaults: .standard)
         let visibleSize = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1200, height: 900)
         let minimum = NSSize(width: 920, height: 440)
-        // Fit the window to the screenshot, including the canvas margin and the toolbar.
+        // Fit the window to the screenshot, including the canvas margin, the toolbar and the shortcut bar.
+        let controlsHeight = 57 + ShortcutBar.height
         let size = NSSize(width: min(max(minimum.width, pointSize.width + 2 * AnnotationCanvasView.margin),
                                      visibleSize.width - 80),
-                          height: min(max(minimum.height, pointSize.height + 2 * AnnotationCanvasView.margin + 56),
+                          height: min(max(minimum.height, pointSize.height + 2 * AnnotationCanvasView.margin + controlsHeight),
                                       visibleSize.height - 80))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
