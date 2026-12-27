@@ -12,23 +12,30 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         annotationDocument = AnnotationDocument(image: image, pointSize: pointSize, defaults: .standard)
         let visibleSize = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1200, height: 900)
         let minimum = NSSize(width: 920, height: 440)
-        // Fit the window to the screenshot, including the canvas margin and the toolbar.
+        // Fit the window to the screenshot, including the canvas margin, the toolbar and the shortcut bar.
+        let controlsHeight = 57 + ShortcutBar.height
         let size = NSSize(width: min(max(minimum.width, pointSize.width + 2 * AnnotationCanvasView.margin),
                                      visibleSize.width - 80),
-                          height: min(max(minimum.height, pointSize.height + 2 * AnnotationCanvasView.margin + 56),
+                          height: min(max(minimum.height, pointSize.height + 2 * AnnotationCanvasView.margin + controlsHeight),
                                       visibleSize.height - 80))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
         window.title = "Snaplet – \(image.width) × \(image.height) px"
-        window.minSize = minimum
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         super.init(window: window)
         window.delegate = self
-        window.contentView = NSHostingView(rootView: EditorView(document: annotationDocument, copy: { [weak self] in
+        let content = NSHostingView(rootView: EditorView(document: annotationDocument, copy: { [weak self] in
             self?.copyImage()
         }, pin: { [weak self] in self?.pinImage() }, save: { [weak self] in self?.saveImage() }))
+        // As the content view itself, the hosting view would replace the window's minimum size after layout.
+        let container = NSView(frame: NSRect(origin: .zero, size: size))
+        content.frame = container.bounds
+        content.autoresizingMask = [.width, .height]
+        container.addSubview(content)
+        window.contentView = container
+        window.minSize = minimum
         annotationDocument.copyImage = { [weak self] in self?.copyImage() }
         window.center()
     }

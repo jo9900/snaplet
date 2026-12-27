@@ -5,6 +5,14 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { self == .step ? "Numbered Step" : rawValue.capitalized }
+    /// Fits the shortcut bar.
+    var shortTitle: String {
+        switch self {
+        case .step: "Step"
+        case .highlighter: "Highlight"
+        default: title
+        }
+    }
     var systemImage: String {
         switch self {
         case .select: "cursorarrow"

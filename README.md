@@ -10,7 +10,7 @@ A small, free, open-source screenshot annotator for macOS. Capture, mark, copy.
 
 ![Compact annotation toolbar and screenshot canvas](docs/images/editor.png)
 
-The canvas above shows a synthetic sample screenshot, with a text and arrow annotation.
+The canvas above shows a synthetic sample screenshot with annotations. The shortcut bar stays at the bottom of the editor.
 
 ## Features
 
@@ -21,6 +21,7 @@ The canvas above shows a synthetic sample screenshot, with a text and arrow anno
 - Pin a screenshot above other windows, resize it by scrolling, and double-click to edit it again.
 - Change colors, stroke widths, and text sizes; move and resize annotations.
 - Pick a common color in one click. Snaplet remembers your last colors and sizes.
+- See every shortcut in a bar at the bottom of the editor.
 - Undo and redo edits.
 - Copy the annotated screenshot to the clipboard or save a PNG at its original pixel resolution.
 - Optional launch at login, disabled by default.

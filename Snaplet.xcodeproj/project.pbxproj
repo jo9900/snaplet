@@ -34,6 +34,7 @@
 		C2D95921E80B4990F0929C96 /* WindowFrames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 775FE82BC8E402396AAE44DA /* WindowFrames.swift */; };
 		75E5F69A20BE51A194E23D28 /* NewToolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD20C1E6BD8AEA7A5E73C355 /* NewToolTests.swift */; };
 		36962C041500D7EAC275D472 /* PinnedImageWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 591AA587375EAD1CDAE8978C /* PinnedImageWindow.swift */; };
+		260B6DB5624EE0134207CFD3 /* ShortcutBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE2D6FFBB17AD8734514904 /* ShortcutBar.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +77,7 @@
 		775FE82BC8E402396AAE44DA /* WindowFrames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowFrames.swift; sourceTree = "<group>"; };
 		CD20C1E6BD8AEA7A5E73C355 /* NewToolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewToolTests.swift; sourceTree = "<group>"; };
 		591AA587375EAD1CDAE8978C /* PinnedImageWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedImageWindow.swift; sourceTree = "<group>"; };
+		4CE2D6FFBB17AD8734514904 /* ShortcutBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutBar.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -206,6 +208,7 @@
 				200106D64F9244922779A5B4 /* EditorToolbar.swift */,
 				B1FD805FC3D8CC1198483327 /* EditorView.swift */,
 				983EBAC39EF6DEFF20E4784F /* EditorWindowController.swift */,
+				4CE2D6FFBB17AD8734514904 /* ShortcutBar.swift */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -335,6 +338,7 @@
 				A050BF3A323C434B69E9B9FF /* RedactionRenderer.swift in Sources */,
 				AF6024D624E5C7BF9D69802B /* RegionSelectionWindow.swift in Sources */,
 				ADE4CC83870E01D7E672D78F /* SettingsView.swift in Sources */,
+				260B6DB5624EE0134207CFD3 /* ShortcutBar.swift in Sources */,
 				55D7C43A2BFFBCDC880C7AD9 /* SnapletApp.swift in Sources */,
 				C2D95921E80B4990F0929C96 /* WindowFrames.swift in Sources */,
 			);
@@ -439,7 +443,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 54BTJHJKUU;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -460,7 +464,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -525,7 +529,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 54BTJHJKUU;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -540,7 +544,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
