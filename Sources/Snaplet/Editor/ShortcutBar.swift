@@ -30,7 +30,7 @@ struct ShortcutBar: View {
                             in: RoundedRectangle(cornerRadius: 4))
             Text(title)
         }
-        .foregroundStyle(isActive ? Color.primary : Color.secondary)
+        .foregroundStyle(Color.primary.opacity(isActive ? 1 : 0.72))
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title), \(key)")

@@ -166,7 +166,10 @@ final class NewToolTests: XCTestCase {
     func testShortcutBarFitsTheSmallestEditorWindow() throws {
         let document = AnnotationDocument(image: try image(), pointSize: size)
         let editor = EditorWindowController(image: try image(), pointSize: size)
-        let minimum = try XCTUnwrap(editor.window).minSize.width
+        let window = try XCTUnwrap(editor.window)
+        window.layoutIfNeeded()
+        XCTAssertEqual(window.minSize, NSSize(width: 920, height: 440))
+        let minimum = window.minSize.width
         XCTAssertLessThanOrEqual(NSHostingView(rootView: ShortcutBar(document: document)).fittingSize.width, minimum)
     }
 
