@@ -3,11 +3,11 @@ import AppKit
 /// The last used style of each tool family. Highlighter strokes keep their own color and width.
 struct AnnotationStyles {
     static let presets: [(name: String, color: NSColor)] = [
-        ("Red", NSColor(srgbRed: 1, green: 0.23, blue: 0.19, alpha: 1)),
-        ("Yellow", NSColor(srgbRed: 1, green: 0.8, blue: 0, alpha: 1)),
-        ("Green", NSColor(srgbRed: 0.16, green: 0.71, blue: 0.27, alpha: 1)),
-        ("Blue", NSColor(srgbRed: 0, green: 0.48, blue: 1, alpha: 1)),
-        ("Black", NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
+        (String(localized: "Red"), NSColor(srgbRed: 1, green: 0.23, blue: 0.19, alpha: 1)),
+        (String(localized: "Yellow"), NSColor(srgbRed: 1, green: 0.8, blue: 0, alpha: 1)),
+        (String(localized: "Green"), NSColor(srgbRed: 0.16, green: 0.71, blue: 0.27, alpha: 1)),
+        (String(localized: "Blue"), NSColor(srgbRed: 0, green: 0.48, blue: 1, alpha: 1)),
+        (String(localized: "Black"), NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
     ]
 
     private let defaults: UserDefaults?

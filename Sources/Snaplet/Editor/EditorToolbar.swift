@@ -20,7 +20,7 @@ struct EditorToolbar: View {
                             .foregroundStyle(document.tool == tool ? Color.accentColor : .primary)
                     }
                     .buttonStyle(.plain)
-                    .help("\(tool.title) (\(tool.shortcut.uppercased()))").accessibilityLabel(tool.title)
+                    .help(Text(verbatim: "\(tool.title) (\(tool.shortcut.uppercased()))")).accessibilityLabel(tool.title)
                     .accessibilityAddTraits(document.tool == tool ? [.isSelected] : [])
                 }
             }

@@ -20,7 +20,7 @@ extension AnnotationCanvasView: NSTextViewDelegate {
         editor.isVerticallyResizable = false
         editor.allowsUndo = true
         editor.delegate = self
-        editor.setAccessibilityLabel("Annotation text")
+        editor.setAccessibilityLabel(String(localized: "Annotation text"))
         editor.onCommit = { [weak self] in self?.finishTextEditing() }
         editor.onCancel = { [weak self] in self?.finishTextEditing(cancel: true) }
         textView = editor

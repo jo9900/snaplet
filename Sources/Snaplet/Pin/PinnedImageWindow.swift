@@ -66,27 +66,27 @@ private final class PinnedImageView: NSView {
     init(image: CGImage) {
         self.image = image
         super.init(frame: .zero)
-        toolTip = "Drag to move, scroll to resize, double-click to edit"
+        toolTip = String(localized: "Drag to move, scroll to resize, double-click to edit")
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Pinned screenshot")
-        setAccessibilityHelp("Press Escape to close. Open the context menu to copy or edit.")
+        setAccessibilityLabel(String(localized: "Pinned screenshot"))
+        setAccessibilityHelp(String(localized: "Press Escape to close. Open the context menu to copy or edit."))
 
-        closeButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Close pin")?
+        closeButton.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: String(localized: "Close pin"))?
             .withSymbolConfiguration(.init(pointSize: 18, weight: .medium)
                 .applying(.init(paletteColors: [.white, NSColor.black.withAlphaComponent(0.7)])))
         closeButton.isBordered = false
-        closeButton.toolTip = "Close (Esc)"
+        closeButton.toolTip = String(localized: "Close (Esc)")
         closeButton.target = self
         closeButton.action = #selector(closePin)
         closeButton.isHidden = true
         addSubview(closeButton)
 
         let menu = NSMenu()
-        menu.addItem(withTitle: "Copy", action: #selector(PinnedImageWindow.copy(_:)), keyEquivalent: "c")
-        menu.addItem(withTitle: "Edit", action: #selector(PinnedImageWindow.edit(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Copy"), action: #selector(PinnedImageWindow.copy(_:)), keyEquivalent: "c")
+        menu.addItem(withTitle: String(localized: "Edit Screenshot"), action: #selector(PinnedImageWindow.edit(_:)), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Close", action: #selector(PinnedImageWindow.closePin(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Close"), action: #selector(PinnedImageWindow.closePin(_:)), keyEquivalent: "")
         self.menu = menu
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
                                        owner: self))
