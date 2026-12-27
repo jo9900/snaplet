@@ -14,6 +14,8 @@ struct EditorToolbar: View {
                 ForEach(AnnotationTool.allCases, id: \.self) { tool in
                     Button { document.setTool(tool) } label: {
                         Image(systemName: tool.systemImage)
+                            // Some symbols have localized glyphs; the Chinese text icon reads "format".
+                            .environment(\.locale, Locale(identifier: "en"))
                             .font(.system(size: 15, weight: .medium)).frame(width: 28, height: 28)
                             .background(document.tool == tool ? Color.accentColor.opacity(0.14) : .clear,
                                         in: RoundedRectangle(cornerRadius: 6))

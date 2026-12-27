@@ -31,7 +31,8 @@ struct SettingsView: View {
             }
             if !shortcutAvailable {
                 Text("Shortcut in use. Start captures from the menu bar.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Button("Screen capture permission…", action: Self.openCapturePermission).font(.caption)
         }
