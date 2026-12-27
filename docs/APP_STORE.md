@@ -71,8 +71,8 @@ Snaplet 免费且开源，没有账号、广告、打赏弹窗或统计追踪。
 
 Shared URLs (saved for both localizations):
 
-- Support: [Snaplet support](https://github.com/jo9900/snaplet/blob/main/docs/SUPPORT.md)
-- Privacy: [Snaplet privacy policy](https://github.com/jo9900/snaplet/blob/main/docs/PRIVACY.md)
+- Support: [Snaplet support](https://github.com/jo9900/snaplet/blob/release/docs/SUPPORT.md)
+- Privacy: [Snaplet privacy policy](https://github.com/jo9900/snaplet/blob/release/docs/PRIVACY.md)
 - Marketing: [github.com/jo9900/snaplet](https://github.com/jo9900/snaplet)
 
 The support page uses the owner's selected public email, shared with CocoPlayer support. The public support and privacy URLs returned HTTP 200 before submission. Apple requires contact information on the support site. Private App Review contact details belong in App Store Connect and must not be committed to this repository. [Apple: Support URL requirements](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information)
