@@ -10,7 +10,7 @@ A small, free, open-source screenshot annotator for macOS. Capture, mark, copy.
 
 ![Compact annotation toolbar and screenshot canvas](docs/images/editor.png)
 
-The canvas above shows a synthetic sample screenshot, with a text and arrow annotation.
+The canvas above shows a synthetic sample screenshot with annotations. The shortcut bar stays at the bottom of the editor.
 
 ## Features
 

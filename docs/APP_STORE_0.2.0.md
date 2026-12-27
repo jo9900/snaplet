@@ -100,4 +100,4 @@ Snaplet 免费且开源，没有账号、广告、打赏弹窗或统计追踪。
 
 ## Screenshots
 
-Use the 2560 × 1600 images in [images](images), starting with the editor, where the shortcut bar is visible.
+Use the 2560 × 1600 images in [images/store](images/store) in numeric order: `en` for English, `zh` for Simplified Chinese. They combine the real interface with synthetic content.
